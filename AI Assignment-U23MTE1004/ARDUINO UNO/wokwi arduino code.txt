@@ -1,0 +1,47 @@
+
+const int PIR_PIN = 2;
+const int LDR_PIN = A0;
+const int LED_PIN = 8;
+const int BUZZER_PIN = 9;
+
+int lightThreshold = 500;
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(PIR_PIN, INPUT);
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+
+  digitalWrite(LED_PIN, LOW);
+}
+
+void loop() {
+  int motion = digitalRead(PIR_PIN);
+  int lightLevel = analogRead(LDR_PIN);
+
+  Serial.print("Motion: ");
+  Serial.print(motion);
+
+  Serial.print(" | Light Level: ");
+  Serial.println(lightLevel);
+
+  bool roomOccupied = (motion == HIGH);
+  bool roomDark = (lightLevel < lightThreshold);
+
+  if (roomOccupied && roomDark) {
+    digitalWrite(LED_PIN, HIGH);
+    tone(BUZZER_PIN, 1000);
+
+    Serial.println("Room occupied and dark - Light ON");
+  }
+  else {
+    digitalWrite(LED_PIN, LOW);
+    noTone(BUZZER_PIN);
+
+    Serial.println("Light OFF");
+  }
+
+  delay(500);
+}
+
